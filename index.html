@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Berzsenyi toposztár</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f5f3ef;
+      --surface:   #ffffff;
+      --border:    #d8d2c8;
+      --accent:    #5c4a2a;
+      --accent-lt: #8a6f3e;
+      --text:      #1e1a14;
+      --text-muted:#6b6254;
+      --drawer-w:  min(480px, 100vw);
+      --radius:    10px;
+      --shadow:    0 2px 8px rgba(0,0,0,.10);
+    }
+
+    body {
+      font-family: "Atkinson Hyperlegible", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ──────────────────────────────────────────── */
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 1.5rem 1.25rem 1.25rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    header p {
+      font-size: .95rem;
+      opacity: .85;
+      margin-top: .4rem;
+    }
+
+    /* ── GRID ────────────────────────────────────────────── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: .75rem;
+    }
+
+    /* ── KÁRTYA ──────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: .85rem 1rem;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s, transform .1s;
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      text-align: left;
+    }
+    .card:hover, .card:focus-visible {
+      border-color: var(--accent-lt);
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+      outline: none;
+    }
+    .card:focus-visible {
+      outline: 3px solid var(--accent-lt);
+      outline-offset: 2px;
+    }
+    .card__name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .card__count {
+      font-size: .78rem;
+      color: var(--text-muted);
+    }
+
+    /* ── OVERLAY ─────────────────────────────────────────── */
+    #overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 100;
+    }
+    #overlay.open { display: block; }
+
+    /* ── DRAWER ──────────────────────────────────────────── */
+    #drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--drawer-w);
+      background: var(--surface);
+      border-left: 2px solid var(--border);
+      overflow-y: auto;
+      z-index: 101;
+      transform: translateX(100%);
+      transition: transform .25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    #drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer__header {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      padding: 1rem 1.1rem .9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: .75rem;
+      z-index: 1;
+    }
+    .drawer__title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .drawer__close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.6rem;
+      line-height: 1;
+      color: var(--text-muted);
+      padding: 0 .2rem;
+      flex-shrink: 0;
+      transition: color .15s;
+    }
+    .drawer__close:hover, .drawer__close:focus-visible {
+      color: var(--text);
+      outline: 2px solid var(--accent-lt);
+      border-radius: 4px;
+    }
+
+    .drawer__body {
+      padding: 1rem 1.1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .meaning-box {
+      background: #faf6ee;
+      border-left: 4px solid var(--accent-lt);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: .75rem 1rem;
+    }
+    .meaning-box__label {
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin-bottom: .3rem;
+    }
+    .meaning-box__text {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .quotes-section__heading {
+      font-size: .82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin-bottom: .75rem;
+    }
+    .quote-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .quote-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .85rem 1rem;
+    }
+    .quote-item__source {
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--accent-lt);
+      margin-bottom: .45rem;
+    }
+    .quote-item__text {
+      font-size: .95rem;
+      line-height: 1.75;
+      white-space: pre-line;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: .8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -999px; left: 0;
+      background: var(--accent); color: #fff;
+      padding: .5rem 1rem;
+      font-weight: 700;
+      z-index: 9999;
+      border-radius: 0 0 var(--radius) 0;
+    }
+    .skip-link:focus { top: 0; }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      header { padding: 1.2rem 1rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-grid">Ugrás a tartalomhoz</a>
+
+<header>
+  <h1>Berzsenyi toposztár</h1>
+  <p>Kattints egy toposzra a jelentéséért és a versidézetekért!</p>
+</header>
+
+<main>
+  <div class="grid" id="main-grid" role="list" aria-label="Toposzok listája">
+  </div>
+</main>
+
+<footer>
+  Berzsenyi Dániel versei alapján &middot; oktatási segédanyag
+</footer>
+
+<div id="overlay" aria-hidden="true"></div>
+
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+  <div class="drawer__header">
+    <h2 class="drawer__title" id="drawer-title"></h2>
+    <button class="drawer__close" id="drawer-close" aria-label="Bezárás">&times;</button>
+  </div>
+  <div class="drawer__body" id="drawer-body"></div>
+</aside>
+
+<script>
+const DATA = {"hegy (fent)":{"jelentes":"szellemi emelkedettség; próbatétel; megtisztulás","idezetek":[{"vers":"A közelítő tél","versszak":"A hegy boltozatin néma homály borong.\nBíbor thyrsusain nem mosolyog gerezd.\nItt nemrég az öröm víg dala harsogott:\nS most minden szomorú s kiholt."},{"vers":"A magyarokhoz (II.)","versszak":"Fegyvert kiáltnak Baktra vidékei,\nA Dardanellák bércei dörgenek,\nA népek érckorláti dőlnek,\nS a zabolák s kötelek szakadnak."},{"vers":"Fohászkodás","versszak":"Téged dicsőit a Zenith és Nadír.\nA szélveszek bús harca, az égi láng\nVilláma, harmatcsepp, virágszál\nHirdeti nagy kezed alkotásit."},{"vers":"Vitkovics Mihályhoz","versszak":"Midőn Budának roppant bércfokáról\nSzédülve Pestnek tornyait tekintem\nS a száz hajókat rengető Dunát,\nA nagy Dunának tündér kertjeit\nÉs a habokkal küzdő szép hidat,\nMelyen zsibongva egy világ tolong;\nMidőn körültem minden él s örül,\nS újabb meg újabb érzelemre gyújt:\nItt a tanult kéz nagy remekjei,\nOtt a dicső ész alkotásai\nAz élet édes bájait mutatják,\nS mindazt előttem testesülve látom,\nAmit magamban csak képzelhetek:\nKívánhat-é még többeket szemem?"}]},"völgy (lent)":{"jelentes":"belső küzdelem, elmélyülés","idezetek":[{"vers":"A közelítő tél","versszak":"Nincs már symphonia, s zöld lugasok között\nNem búg gerlice, és a füzes ernyein\nA csermely violás völgye nem illatoz,\nS tükrét durva csalét fedi."},{"vers":"Fohászkodás","versszak":"Bizton tekintem mély sirom éjjelét!\nZordon, de oh nem, nem lehet az gonosz,\nMert a te munkád; ott is elszórt\nCsontjaimat kezeid takarják."}]},"kert":{"jelentes":"tökéletes harmónia (Édenkert); lélek, belső világ","idezetek":[{"vers":"A közelítő tél","versszak":"Hervad már ligetünk, s díszei hullanak,\nTarlott bokrai közt sárga levél zörög.\nNincs rózsás labyrinth, s balzsamos illatok\nKözt nem lengedez a Zephyr."},{"vers":"A közelítő tél","versszak":"Nincs már symphonia, s zöld lugasok között\nNem búg gerlice, és a füzes ernyein\nA csermely violás völgye nem illatoz,\nS tükrét durva csalét fedi."},{"vers":"Osztályrészem","versszak":"Bár nem oly gazdag mezeim határa,\nMint Tarentum vagy gyönyörű Larissza,\nS nem ragyog szentelt ligetek homályin\nTíburi forrás;"},{"vers":"Vitkovics Mihályhoz","versszak":"Midőn mosolygó bölcsességedet\nBelém enyelgi szép epistolád,\nMelyet barátunk, Horvát érdemelt,\nMelyben Horáccal fested a mezőt\nS annak szelíden bájoló nyugalmát,\nVigabban érzek s boldogabb vagyok.\nSzebbnek találom puszta lakhelyem,\nKertem virági szebben illatoznak,\nSzebben nevetnek szőlőm fürtjei,\nÉs kazlaimnak árnya hívesebb."},{"vers":"Vitkovics Mihályhoz","versszak":"Ha azt megúnjuk, mert mindent megún\nAz ember, s édes a változtatás,\nSzemünk legelhet Thespis bájvilágán\nS a táncolóknak szárnyas rendein,\nSzívünk örömre olvadozva repdez\nA zengzeteknek szép koncertjein;\nS ha kell, közel van kert, szőlő, liget,\nHoráccal untig ott kapálhatunk,\nS nevetni fognak ott is a bohók."}]},"út":{"jelentes":"élet; belső fejlődés","idezetek":[{"vers":"Fohászkodás","versszak":"Addig letörlöm könnyeimet, s megyek\nRendeltetésem pályafutásain,\nA jobb s nemesb lelkeknek útján,\nMerre erőm s inaim vihetnek."},{"vers":"Vitkovics Mihályhoz","versszak":"Hát amidőn majd véled s Helmeczinkkel\nVirághoz együtt ballagunk karöltve,\nS a bölcs öregtől új lelket veszünk!\nOnnét tehozzád s nyájas asztalodhoz,\nHol a kinyílt szív s józan ész kinál,\nS vidám szabadság s tréfa a szakács;\nOrnnét Palinkhoz, Pécel dallosához\nÉs mindazokhoz, kik barátaink,\nS velünk egyenlőn tudnak érzeni.\nHol majd hazánknak ó s új dolgait,\nMajd a világnak főbb történeteit\nSzáguldjuk által, és mustrára intjük\nA föld királyit s büszke nagyjait;\nVagy majd Kopernik égi útjain\nVizsgáljuk e nagy Minden titkait,\nÉs a világok systemáit oldjuk;\nMajd a morálnak mély törvényein\nPlatónkkal újabb s szebb respublikákat\nAlkotva, Solont s a dicső Lykurgust\nLehozzuk embert boldogítani."}]},"évszakok":{"jelentes":"az élet körforgása","idezetek":[{"vers":"A közelítő tél","versszak":"Lassanként koszorúm bimbaja elvirít,\nItt hágy szép tavaszom: még alig ízleli\nNektárját ajakam, még alig illetem\nEgy-két zsenge virágait."},{"vers":"A közelítő tél","versszak":"Itt hágy, s vissza se tér majd gyönyörű korom.\nNem hozhatja fel azt több kikelet soha!\nSem béhunyt szememet fel nem igézheti\nLollim barna szemöldöke!"},{"vers":"Levéltöredék barátnémhoz","versszak":"Az őszibogárnak búsongó hangjai\nFelköltik lelkemnek minden érzéseit,\nS az emlékezetnek repdező szárnyai\nVisszahozzák éltem eltűnt örömeit."}]},"tavasz":{"jelentes":"fiatalság, megújulás, újjászületés, feltámadás, termékenység","idezetek":[{"vers":"A közelítő tél","versszak":"Nincs már symphonia, s zöld lugasok között\nNem búg gerlice, és a füzes ernyein\nA csermely violás völgye nem illatoz,\nS tükrét durva csalét fedi."},{"vers":"A közelítő tél","versszak":"Lassanként koszorúm bimbaja elvirít,\nItt hágy szép tavaszom: még alig ízleli\nNektárját ajakam, még alig illetem\nEgy-két zsenge virágait."},{"vers":"A közelítő tél","versszak":"Itt hágy, s vissza se tér majd gyönyörű korom.\nNem hozhatja fel azt több kikelet soha!\nSem béhunyt szememet fel nem igézheti\nLollim barna szemöldöke!"}]},"ősz":{"jelentes":"hanyatlás; számvetés; öregedés","idezetek":[{"vers":"A közelítő tél","versszak":"Hervad már ligetünk, s díszei hullanak,\nTarlott bokrai közt sárga levél zörög.\nNincs rózsás labyrinth, s balzsamos illatok\nKözt nem lengedez a Zephyr."},{"vers":"Levéltöredék barátnémhoz","versszak":"Lefestem szüretem estvéli óráit,\nHa már cselédimet nyugodni eresztem,\nÉs csak alig hallom a vígság lármáit,\nAgg diófám alatt tüzemet gerjesztem."},{"vers":"Levéltöredék barátnémhoz","versszak":"Az őszibogárnak búsongó hangjai\nFelköltik lelkemnek minden érzéseit,\nS az emlékezetnek repdező szárnyai\nVisszahozzák éltem eltűnt örömeit."}]},"tél":{"jelentes":"elmúlás; csend; hideg; halál","idezetek":[{"vers":"Horác","versszak":"Zúg immár Boreas a Kemenes fölött,\nZordon fergetegek rejtik el a napot,\nNézd, a Ság tetejét hófuvatok fedik,\nS minden bús telelésre dőlt."}]},"hajnal":{"jelentes":"megújulás; ébredés; felismerés; fiatalság","idezetek":[{"vers":"Búcsúzás kemenes-aljától","versszak":"Ti láttátok az én bölcsőmnek ringását\nS ácsorgó ajakam első mosolygását\nSzülém forró kebelén;\nTi láttátok a víg gyermek játékait,\nA serdülő ifjú örömit, gondjait,\nÉltem vidám reggelén."}]},"este":{"jelentes":"hanyatlás; számvetés; öregedés","idezetek":[{"vers":"Levéltöredék barátnémhoz","versszak":"Lefestem szüretem estvéli óráit,\nHa már cselédimet nyugodni eresztem,\nÉs csak alig hallom a vígság lármáit,\nAgg diófám alatt tüzemet gerjesztem."},{"vers":"Levéltöredék barátnémhoz","versszak":"Életem képe ez. - Már elestvéledtem,\nBéborúlt az élet vidám álorcája!\nMég két mulatótárs van ébren mellettem:\nA szelíd szerelem hamvadó szikrája\nS bús melancholiám szomorgó nótája."}]},"hajó":{"jelentes":"élet; sors; közösség/állam","idezetek":[{"vers":"A magyarokhoz (II.)","versszak":"Te Títusoddal hajdani őseid\nVárába gyűltél, hogy lebegő hajónk\nA bölcs tanács s kormány figyelmén\nÁllni-tudó legyen a habok közt."},{"vers":"Búcsúzás Kemenes-aljától","versszak":"Bánatos érzéssel nézek vissza rátok,\nTi szelíd szerelmek s vidám nyájasságok\nÖrömmel tölt órái!\nNem ád vissza nékem már semmi titeket!\nEvezzem bár körül a mély tengereket,\nMint Magellán gályái."},{"vers":"Osztályrészem","versszak":"Partra szállottam. Levonom vitorlám.\nA szelek mérgét nemesen kiálltam.\nSok Charybdis közt, sok ezer veszélyben\nIzzada orcám."},{"vers":"Osztályrészem","versszak":"Béke már részem: lekötöm hajómat,\nSemmi tündérkép soha fel nem oldja,\nOh te, elzárt hely, te fogadd öledbe\nA heves ifjút!"}]},"tenger":{"jelentes":"élet; végtelenség; kiszámíthatatlanság; emberi lélek","idezetek":[{"vers":"A magyarokhoz (II.)","versszak":"Forr a világ bús tengere, ó magyar!\nÁdáz Erynnis lelke uralkodik,\nS a föld lakóit vérbe mártott\nTőre dühös viadalra készti."},{"vers":"A magyarokhoz (II.)","versszak":"Te Títusoddal hajdani őseid\nVárába gyűltél, hogy lebegő hajónk\nA bölcs tanács s kormány figyelmén\nÁllni-tudó legyen a habok közt."},{"vers":"Búcsúzás Kemenes-aljától","versszak":"Bánatos érzéssel nézek vissza rátok,\nTi szelíd szerelmek s vidám nyájasságok\nÖrömmel tölt órái!\nNem ád vissza nékem már semmi titeket!\nEvezzem bár körül a mély tengereket,\nMint Magellán gályái."}]},"erdő":{"jelentes":"útkeresés; önismeret; titok, misztikum; természet","idezetek":[{"vers":"A közelítő tél","versszak":"Hervad már ligetünk, s díszei hullanak,\nTarlott bokrai közt sárga levél zörög.\nNincs rózsás labyrinth, s balzsamos illatok\nKözt nem lengedez a Zephyr."},{"vers":"Búcsúzás Kemenes-aljától","versszak":"Messze setétedik már a Ság teteje,\nEzentúl elrejti a Bakony erdeje,\nSzülőföldem, képedet:\nMegállok még egyszer, s reád visszanézek.\nTi kékellő halmok! gyönyörű vidékek!\nVegyétek bús könnyemet."},{"vers":"Osztályrészem","versszak":"Bár nem oly gazdag mezeim határa,\nMint Tarentum vagy gyönyörű Larissza,\nS nem ragyog szentelt ligetek homályin\nTíburi forrás;"},{"vers":"Vitkovics Mihályhoz","versszak":"Ha azt megúnjuk, mert mindent megún\nAz ember, s édes a változtatás,\nSzemünk legelhet Thespis bájvilágán\nS a táncolóknak szárnyas rendein,\nSzívünk örömre olvadozva repdez\nA zengzeteknek szép koncertjein;\nS ha kell, közel van kert, szőlő, liget,\nHoráccal untig ott kapálhatunk,\nS nevetni fognak ott is a bohók."}]},"gyermek":{"jelentes":"romlatlanság, tisztaság; sebezhetőség; harmónia a természettel","idezetek":[{"vers":"A magyarokhoz (I.)","versszak":"Eldődeinknek bajnoki köntösét\nS nyelvét megúnván, rút idegent cserélt,\nA nemzet őrlelkét tapodja,\nGyermeki báb puha szíve tárgya. -"},{"vers":"Búcsúzás Kemenes-aljától","versszak":"Ti láttátok az én bölcsőmnek ringását\nS ácsorgó ajakam első mosolygását\nSzülém forró kebelén;\nTi láttátok a víg gyermek játékait,\nA serdülő ifjú örömit, gondjait,\nÉltem vidám reggelén."}]},"férfi":{"jelentes":"erő, bátorság, hősiesség; védelmezés","idezetek":[{"vers":"A magyarokhoz (I.)","versszak":"Mert régi erkölcs s spártai férfikar\nKüzdött s vezérlett fergetegid között;\nBirkózva győztél, s Herculesként\nÉrcbuzogány rezegett kezedben."}]},"nő":{"jelentes":"tisztaság; feltétel nélküli szeretet; csábítás; gondoskodás","idezetek":[{"vers":"A közelítő tél","versszak":"Itt hágy, s vissza se tér majd gyönyörű korom.\nNem hozhatja fel azt több kikelet soha!\nSem béhunyt szememet fel nem igézheti\nLollim barna szemöldöke!"},{"vers":"Levéltöredék barátnémhoz","versszak":"Ne kérdezd, barátném! mint töltöm időmet,\nS távolléted alatt kedvem miben lelem!\nTudod, elvesztettem édes enyelgőmet,\nTudod, magam vagyok, mert te nem vagy velem."},{"vers":"Osztályrészem","versszak":"Csak te légy vélem, te szelíd Camoena!\nItt is áldást hint kezed életemre,\nS a vadon tájék kiderült virány lesz\nGyönge dalodra."},{"vers":"Osztályrészem","versszak":"Essem a Grönland örökös havára,\nEssem a forró szerecsen homokra:\nOtt meleg kebled fedez, ó Camoena,\nItt hüves ernyőd."}]},"lant":{"jelentes":"költészet","idezetek":[{"vers":"Horác","versszak":"Halljad, Flaccus arany lantja mit énekel:\nGerjeszd a szenelőt, tölts poharadba bort,\nVillogjon fejeden balzsamomos kenet,\nMellyet Bengala napja főz."}]},"virág":{"jelentes":"női szépség; szerelem; a pillanat öröme","idezetek":[{"vers":"A közelítő tél","versszak":"Lassanként koszorúm bimbaja elvirít,\nItt hágy szép tavaszom: még alig ízleli\nNektárját ajakam, még alig illetem\nEgy-két zsenge virágait."},{"vers":"Búcsúzás Kemenes-aljától","versszak":"Mélyen illetődve búcsúzom tőletek;\nElmégyek: de szívem ott marad véletek\nA szerelem láncain.\nHímezze bár útam thessali virulmány,\nKoszorúzza fejem legdicsőbb ragyogvány\nA szerencse karjain;"},{"vers":"Búcsúzás kemenes-aljától","versszak":"Oh, gyakran a szívnek édes ösztöneit\nS tárgyaihoz vonzó rózsaköteleit\nEgy tündér kép elvágja!\nA szilaj vágyások gigászi harcait,\nE bujdosó csillag ezer orkánjait\nBévont szemünk nem látja."},{"vers":"Fohászkodás","versszak":"Téged dicsőit a Zenith és Nadír.\nA szélveszek bús harca, az égi láng\nVilláma, harmatcsepp, virágszál\nHirdeti nagy kezed alkotásit."},{"vers":"Vitkovics Mihályhoz","versszak":"Midőn mosolygó bölcsességedet\nBelém enyelgi szép epistolád,\nMelyet barátunk, Horvát érdemelt,\nMelyben Horáccal fested a mezőt\nS annak szelíden bájoló nyugalmát,\nVigabban érzek s boldogabb vagyok.\nSzebbnek találom puszta lakhelyem,\nKertem virági szebben illatoznak,\nSzebben nevetnek szőlőm fürtjei,\nÉs kazlaimnak árnya hívesebb."}]},"fa":{"jelentes":"élet; a világ tengelye; kísértés, bűnbeesés; nemzedékek egymásutánja","idezetek":[{"vers":"A magyarokhoz (I.)","versszak":"Most lassu méreg, lassu halál emészt.\nNézd: a kevély tölgy, mellyet az éjszaki\nSzélvész le nem dönt, benne termő\nFérgek erős gyökerit megőrlik,"}]},"híd":{"jelentes":"átmenet; beavatás; kapcsolat","idezetek":[{"vers":"Vitkovics mihályhoz","versszak":"Midőn Budának roppant bércfokáról\nSzédülve Pestnek tornyait tekintem\nS a száz hajókat rengető Dunát,\nA nagy Dunának tündér kertjeit\nÉs a habokkal küzdő szép hidat,\nMelyen zsibongva egy világ tolong;\nMidőn körültem minden él s örül,\nS újabb meg újabb érzelemre gyújt:\nItt a tanult kéz nagy remekjei,\nOtt a dicső ész alkotásai\nAz élet édes bájait mutatják,\nS mindazt előttem testesülve látom,\nAmit magamban csak képzelhetek:\nKívánhat-é még többeket szemem?"}]},"ajtó":{"jelentes":"átmenet; határ; a lélek kapuja","idezetek":[{"vers":"Fohászkodás","versszak":"Buzgón leomlom színed előtt, Dicső!\nMajdan, ha lelkem záraiból kikél,\nS hozzád közelb járulhat, akkor\nAmi után eped, ott eléri."},{"vers":"Horác","versszak":"Használd a napokat, s ami jelen vagyon,\nForró szívvel öleld, s a szerelem szelíd\nÉrzésit ki ne zárd, míg fiatal korod\nBoldog csillaga tündököl."},{"vers":"Vitkovics mihályhoz","versszak":"Barátom! a bölcs boldog mindenütt,\nAz Hortobágyon, az Pesten, Budán,\nMert ő magával hordja kincseit;\nDe boldogabb ott mégis, hol körűlte\nA nyájas élet hinti kellemeit,\nÉs szíve, lelke tárgyát lelheti,\nMint hol magába zárva él magának,\nS csak álma tündérképét kergeti,\nMint egy vadonban bujdosó fakír."}]},"folyó":{"jelentes":"az idő múlása; állandó változás; felejtés; megtisztulás","idezetek":[{"vers":"A közelítő tél","versszak":"Nincs már symphonia, s zöld lugasok között\nNem búg gerlice, és a füzes ernyein\nA csermely violás völgye nem illatoz,\nS tükrét durva csalét fedi."},{"vers":"Fohászkodás","versszak":"Te hoztad e nagy Minden ezer nemét\nA semmiségből, a te szemöldöked\nRonthat s teremthet száz világot,\nS a nagy idők folyamit kiméri."},{"vers":"Horác","versszak":"Holnappal ne törődj, messze ne álmodozz,\nLégy víg, légy te okos, míg lehet, élj s örülj.\nMíg szólunk, az idő hirtelen elrepül,\nMint a nyíl s zuhogó patak."}]},"babér":{"jelentes":"dicsőség, elismerés; halhatatlanság","idezetek":[{"vers":"A közelítő tél","versszak":"Lassanként koszorúm bimbaja elvirít,\nItt hágy szép tavaszom: még alig ízleli\nNektárját ajakam, még alig illetem\nEgy-két zsenge virágait."},{"vers":"Búcsúzás Kemenes-aljától","versszak":"Mélyen illetődve búcsúzom tőletek;\nElmégyek: de szívem ott marad véletek\nA szerelem láncain.\nHímezze bár útam thessali virulmány,\nKoszorúzza fejem legdicsőbb ragyogvány\nA szerencse karjain;"}]}};
+
+const grid        = document.getElementById('main-grid');
+const overlay     = document.getElementById('overlay');
+const drawer      = document.getElementById('drawer');
+const drawerTitle = document.getElementById('drawer-title');
+const drawerBody  = document.getElementById('drawer-body');
+const closeBtn    = document.getElementById('drawer-close');
+
+let lastFocused = null;
+
+Object.entries(DATA).forEach(([toposz, info]) => {
+  const cnt  = info.idezetek.length;
+  const card = document.createElement('button');
+  card.className = 'card';
+  card.setAttribute('role', 'listitem');
+  card.setAttribute('aria-label', toposz + ', ' + cnt + ' idézet');
+  card.innerHTML =
+    '<span class="card__name">' + escHtml(toposz) + '</span>' +
+    '<span class="card__count">' + cnt + ' idézet</span>';
+  card.addEventListener('click', () => openDrawer(toposz, info, card));
+  grid.appendChild(card);
+});
+
+function openDrawer(toposz, info, triggerEl) {
+  lastFocused = triggerEl;
+  drawerTitle.textContent = toposz;
+
+  let html = '';
+  html += '<div class="meaning-box">';
+  html += '<div class="meaning-box__label">Jelentés</div>';
+  html += '<div class="meaning-box__text">' + escHtml(info.jelentes) + '</div>';
+  html += '</div>';
+
+  html += '<div class="quotes-section">';
+  html += '<div class="quotes-section__heading">Idézetek Berzsenyi verseiből (' + info.idezetek.length + ')</div>';
+  html += '<div class="quote-list">';
+  info.idezetek.forEach(function(q) {
+    html += '<div class="quote-item">';
+    html += '<div class="quote-item__source">' + escHtml(cimFormat(q.vers)) + '</div>';
+    html += '<div class="quote-item__text">' + escHtml(q.versszak) + '</div>';
+    html += '</div>';
+  });
+  html += '</div></div>';
+
+  drawerBody.innerHTML = html;
+  overlay.classList.add('open');
+  overlay.removeAttribute('aria-hidden');
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  drawer.focus();
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDrawer() {
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden', 'true');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (lastFocused) lastFocused.focus();
+}
+
+closeBtn.addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+});
+
+drawer.addEventListener('keydown', function(e) {
+  if (e.key !== 'Tab') return;
+  const focusable = drawer.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (e.shiftKey) {
+    if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+  } else {
+    if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function cimFormat(cim) {
+  return cim.charAt(0).toUpperCase() + cim.slice(1).toLowerCase();
+}
+</script>
+</body>
+</html>
